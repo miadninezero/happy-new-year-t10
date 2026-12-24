@@ -75,8 +75,8 @@ export function CountdownBand({
             </p>
             <h1 className="text-4xl md:text-6xl font-semibold tracking-tight leading-[1.04] text-[var(--sodium)] balance">
               {parts.unlocked
-                ? 'Happy New Year 2027.'
-                : 'Happy New Year messages.'}
+                ? `Happy New Year 2027, ${recipientName}.`
+                : `Write a Happy New Year note for ${recipientName}.`}
             </h1>
             <p className="mt-3 text-base opacity-80 text-[var(--sodium)]">
               {parts.unlocked

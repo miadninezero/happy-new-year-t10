@@ -232,28 +232,24 @@ export function exportNoteCardPng(
   ctx.strokeRect(iqX, statsY, halfW, statsRowH);
 
   ctx.fillStyle = '#0A0A0A';
-  ctx.font = `700 14px ${FONT_STACK}`;
-  ctx.fillText(`IQ ESTIMATE FOR ${recipient.toUpperCase()}`, iqX + 20, statsY + 32);
-  ctx.textAlign = 'right';
-  ctx.fillText(
-    options.isUnlocked ? iqMeta.label.toUpperCase() : 'HIDDEN UNTIL COUNTDOWN',
-    iqX + halfW - 20,
-    statsY + 32
-  );
-  ctx.textAlign = 'left';
+  if (options.isUnlocked) {
+    ctx.font = `700 14px ${FONT_STACK}`;
+    ctx.fillText(`IQ ESTIMATE FOR ${recipient.toUpperCase()}`, iqX + 20, statsY + 32);
+    ctx.textAlign = 'right';
+    ctx.fillText(iqMeta.label.toUpperCase(), iqX + halfW - 20, statsY + 32);
+    ctx.textAlign = 'left';
+  }
 
   const iqGap = 8;
   const iqBarW = (halfW - 40 - iqGap * 3) / 4;
-  if (options.isUnlocked) {
-    IQ_LEVELS.forEach((lvl, idx) => {
-      const bx = iqX + 20 + idx * (iqBarW + iqGap);
-      ctx.fillStyle = lvl.value <= note.iqEstimate ? iqMeta.color : '#FFFFFF';
-      ctx.fillRect(bx, statsY + 48, iqBarW, 28);
-      ctx.strokeStyle = '#0A0A0A';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(bx, statsY + 48, iqBarW, 28);
-    });
-  }
+  IQ_LEVELS.forEach((lvl, idx) => {
+    const bx = iqX + 20 + idx * (iqBarW + iqGap);
+    ctx.fillStyle = options.isUnlocked && lvl.value <= note.iqEstimate ? iqMeta.color : '#FFFFFF';
+    ctx.fillRect(bx, statsY + 48, iqBarW, 28);
+    ctx.strokeStyle = '#0A0A0A';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, statsY + 48, iqBarW, 28);
+  });
 
   // Slap-o-meter box
   const slapY = statsY + statsRowH + 24;
@@ -263,17 +259,18 @@ export function exportNoteCardPng(
   ctx.lineWidth = 3;
   ctx.strokeRect(pad, slapY, contentWidth, slapBoxH);
 
-  ctx.fillStyle = '#0A0A0A';
-  ctx.font = `700 14px ${FONT_STACK}`;
-  ctx.fillText(`SLAPS FOR ${recipient.toUpperCase()}`, pad + 24, slapY + 34);
+  if (options.isUnlocked) {
+    ctx.fillStyle = '#0A0A0A';
+    ctx.font = `700 14px ${FONT_STACK}`;
+    ctx.fillText(`SLAPS FOR ${recipient.toUpperCase()}`, pad + 24, slapY + 34);
 
-  const slapSummary = !options.isUnlocked
-    ? 'Hidden until countdown ends'
-    : note.slapCount === 0
-      ? '0 slaps · Peaceful note'
-      : `${note.slapCount} ${note.slapCount === 1 ? 'slap' : 'slaps'} · ${slapMeta.label} (${note.slapIntensity}/10)`;
-  ctx.font = options.isUnlocked ? `700 26px ${FONT_STACK}` : `600 20px ${FONT_STACK}`;
-  ctx.fillText(slapSummary, pad + 24, slapY + 72);
+    const slapSummary =
+      note.slapCount === 0
+        ? '0 slaps · Peaceful note'
+        : `${note.slapCount} ${note.slapCount === 1 ? 'slap' : 'slaps'} · ${slapMeta.label} (${note.slapIntensity}/10)`;
+    ctx.font = `700 26px ${FONT_STACK}`;
+    ctx.fillText(slapSummary, pad + 24, slapY + 72);
+  }
 
   const barCount = 10;
   const barW = 20;
@@ -282,14 +279,12 @@ export function exportNoteCardPng(
   const barStartX = width - pad - 24 - (barCount * barW + (barCount - 1) * barGap);
   const barY = slapY + 38;
   const activeBars = note.slapCount === 0 ? 0 : note.slapIntensity;
-  if (options.isUnlocked) {
-    for (let i = 0; i < barCount; i++) {
-      ctx.fillStyle = i < activeBars ? slapMeta.color : '#FFFFFF';
-      ctx.fillRect(barStartX + i * (barW + barGap), barY, barW, barH);
-      ctx.strokeStyle = '#0A0A0A';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(barStartX + i * (barW + barGap), barY, barW, barH);
-    }
+  for (let i = 0; i < barCount; i++) {
+    ctx.fillStyle = options.isUnlocked && i < activeBars ? slapMeta.color : '#FFFFFF';
+    ctx.fillRect(barStartX + i * (barW + barGap), barY, barW, barH);
+    ctx.strokeStyle = '#0A0A0A';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(barStartX + i * (barW + barGap), barY, barW, barH);
   }
 
   // Message box
@@ -419,6 +414,11 @@ export function exportBoardSummaryPng(
       bandY + 26,
       cardW - 28
     );
+    if (!isUnlocked) {
+      ctx.strokeStyle = '#0A0A0A';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + cardW - 74, bandY + 15, 60, 14);
+    }
     ctx.globalAlpha = 1;
 
     ctx.font = `700 22px ${FONT_STACK}`;
@@ -432,6 +432,10 @@ export function exportBoardSummaryPng(
           ? '0 slaps · peaceful'
           : `For ${recipientName}: ${note.slapCount}× slap · ${slapMeta.label}`;
       ctx.fillText(slapLabel, x + 14, bandY + 84, cardW - 28);
+    } else {
+      ctx.strokeStyle = '#0A0A0A';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 14, bandY + 72, 96, 14);
     }
     ctx.globalAlpha = 1;
 

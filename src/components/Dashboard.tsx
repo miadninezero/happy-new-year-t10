@@ -70,6 +70,7 @@ export function Dashboard({
   const [inboxLoading, setInboxLoading] = useState<boolean>(false);
   const [savingSettings, setSavingSettings] = useState<boolean>(false);
   const [linkNameDraft, setLinkNameDraft] = useState<string>('Miad');
+  const displayOwnerName = myInbox?.displayName || linkNameDraft || 'Miad';
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [viewLegacy, setViewLegacy] = useState<boolean>(false);
 
@@ -293,7 +294,11 @@ export function Dashboard({
 
   const handleCopyInvite = async () => {
     if (!myInbox) return;
-    const url = `${window.location.origin}${window.location.pathname}?box=${encodeURIComponent(myInbox.ownerUid)}#write`;
+    const params = new URLSearchParams({
+      box: myInbox.ownerUid,
+      for: displayOwnerName,
+    });
+    const url = `${window.location.origin}${window.location.pathname}?${params.toString()}#write`;
     try {
       await navigator.clipboard.writeText(url);
       setCopiedLink(true);
@@ -361,8 +366,6 @@ export function Dashboard({
       setDeleting(false);
     }
   };
-
-  const displayOwnerName = myInbox?.displayName || linkNameDraft || 'Miad';
 
   return (
     <section
@@ -826,10 +829,24 @@ export function Dashboard({
                                 {displayOwnerName} IQ: {iqMeta.label}
                               </span>
                             )}
+                            {!isUnlocked && (
+                              <span
+                                className="inline-block w-16 h-4 border border-[#0A0A0A]/70"
+                                aria-hidden="true"
+                              />
+                            )}
                           </div>
                           <div className="text-xl font-semibold tracking-tight leading-tight mt-1.5 truncate">
                             {note.displayName}
                           </div>
+                          {!isUnlocked && (
+                            <div className="mt-1.5">
+                              <span
+                                className="inline-block w-20 h-4 border border-[#0A0A0A]/70"
+                                aria-hidden="true"
+                              />
+                            </div>
+                          )}
                           {isUnlocked && note.slapCount > 0 && (
                             <div className="mt-1.5">
                               <span
@@ -946,59 +963,83 @@ export function Dashboard({
                     );
                   })()}
 
-                  {isUnlocked && (() => {
-                    const iqMeta = getIqMeta(selectedNote.iqEstimate);
-                    return (
-                      <div className="border border-[#0A0A0A] p-3 flex flex-col gap-2 bg-[#FFFFFF]">
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#0A0A0A]/65">
-                          <span>IQ estimate for {displayOwnerName}</span>
-                          <span className="text-[#0A0A0A] font-bold">{iqMeta.label}</span>
-                        </div>
-                        <div className="grid grid-cols-4 gap-1" aria-hidden="true">
-                          {IQ_LEVELS.map((lvl) => (
-                            <div
-                              key={lvl.value}
-                              className="h-2.5 border border-[#0A0A0A]"
-                              style={{
-                                backgroundColor:
-                                  lvl.value <= selectedNote.iqEstimate ? iqMeta.color : '#FFFFFF',
-                              }}
-                            />
-                          ))}
-                        </div>
+                  <div
+                    className="border border-[#0A0A0A] p-3 flex flex-col gap-2 bg-[#FFFFFF]"
+                    aria-label={isUnlocked ? undefined : 'IQ estimate hidden until countdown ends'}
+                  >
+                    {isUnlocked ? (
+                      (() => {
+                        const iqMeta = getIqMeta(selectedNote.iqEstimate);
+                        return (
+                          <>
+                            <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#0A0A0A]/65">
+                              <span>IQ estimate for {displayOwnerName}</span>
+                              <span className="text-[#0A0A0A] font-bold">{iqMeta.label}</span>
+                            </div>
+                            <div className="grid grid-cols-4 gap-1" aria-hidden="true">
+                              {IQ_LEVELS.map((lvl) => (
+                                <div
+                                  key={lvl.value}
+                                  className="h-2.5 border border-[#0A0A0A]"
+                                  style={{
+                                    backgroundColor:
+                                      lvl.value <= selectedNote.iqEstimate ? iqMeta.color : '#FFFFFF',
+                                  }}
+                                />
+                              ))}
+                            </div>
+                          </>
+                        );
+                      })()
+                    ) : (
+                      <div className="grid grid-cols-4 gap-1" aria-hidden="true">
+                        {IQ_LEVELS.map((lvl) => (
+                          <div key={lvl.value} className="h-2.5 border border-[#0A0A0A]" />
+                        ))}
                       </div>
-                    );
-                  })()}
+                    )}
+                  </div>
                 </div>
 
                 {/* Slap-o-meter readout */}
-                {isUnlocked && (() => {
-                  const meta = getSlapIntensityMeta(selectedNote.slapIntensity);
-                  const activeBars = selectedNote.slapCount === 0 ? 0 : selectedNote.slapIntensity;
-                  return (
-                    <div className="border border-[#0A0A0A] bg-[#F4F4F5] p-3.5 flex flex-col gap-2">
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#0A0A0A]/65">
-                        <span>Slaps for {displayOwnerName}</span>
-                        <span className="text-[#0A0A0A] font-bold tnum">
-                          {selectedNote.slapCount === 0
-                            ? '0 slaps · Peaceful'
-                            : `${selectedNote.slapCount}× · ${meta.label} (${selectedNote.slapIntensity}/10)`}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-10 gap-1" aria-hidden="true">
-                        {Array.from({ length: 10 }, (_, idx) => (
-                          <div
-                            key={idx}
-                            className="h-2.5 border border-[#0A0A0A]"
-                            style={{
-                              backgroundColor: idx < activeBars ? meta.color : '#FFFFFF',
-                            }}
-                          />
-                        ))}
-                      </div>
+                <div
+                  className="border border-[#0A0A0A] bg-[#F4F4F5] p-3.5 flex flex-col gap-2"
+                  aria-label={isUnlocked ? undefined : 'Slap estimate hidden until countdown ends'}
+                >
+                  {isUnlocked ? (
+                    (() => {
+                      const meta = getSlapIntensityMeta(selectedNote.slapIntensity);
+                      const activeBars = selectedNote.slapCount === 0 ? 0 : selectedNote.slapIntensity;
+                      return (
+                        <>
+                          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#0A0A0A]/65">
+                            <span>Slaps for {displayOwnerName}</span>
+                            <span className="text-[#0A0A0A] font-bold tnum">
+                              {selectedNote.slapCount === 0
+                                ? '0 slaps · Peaceful'
+                                : `${selectedNote.slapCount}× · ${meta.label} (${selectedNote.slapIntensity}/10)`}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-10 gap-1" aria-hidden="true">
+                            {Array.from({ length: 10 }, (_, idx) => (
+                              <div
+                                key={idx}
+                                className="h-2.5 border border-[#0A0A0A]"
+                                style={{ backgroundColor: idx < activeBars ? meta.color : '#FFFFFF' }}
+                              />
+                            ))}
+                          </div>
+                        </>
+                      );
+                    })()
+                  ) : (
+                    <div className="grid grid-cols-10 gap-1" aria-hidden="true">
+                      {Array.from({ length: 10 }, (_, idx) => (
+                        <div key={idx} className="h-2.5 border border-[#0A0A0A]" />
+                      ))}
                     </div>
-                  );
-                })()}
+                  )}
+                </div>
 
                 {!canReadSecret(selectedNote) ? (
                   <div className="border border-[#0A0A0A] bg-[#0A0A0A] text-[var(--sodium)] p-6">

@@ -616,7 +616,7 @@ export function Dashboard({
             {stats.total > 0 && (
               <div className="py-3.5 border-b border-[#0A0A0A] flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-[#0A0A0A]">
                 <div className="flex items-center gap-2">
-                  <span className="opacity-70">Average IQ estimate:</span>
+                  <span className="opacity-70">Average IQ estimate for {displayOwnerName}:</span>
                   <span
                     className="px-2 py-0.5 border border-[#0A0A0A] tnum"
                     style={{ backgroundColor: stats.avgIqMeta.color }}
@@ -810,7 +810,7 @@ export function Dashboard({
                               className="px-1.5 py-0.5 border border-[#0A0A0A] text-[#0A0A0A] font-bold text-[10px]"
                               style={{ backgroundColor: iqMeta.color }}
                             >
-                              IQ: {iqMeta.label}
+                              {displayOwnerName} IQ: {iqMeta.label}
                             </span>
                           </div>
                           <div className="text-xl font-semibold tracking-tight leading-tight mt-1.5 truncate">
@@ -936,7 +936,7 @@ export function Dashboard({
                     return (
                       <div className="border border-[#0A0A0A] p-3 flex flex-col gap-2 bg-[#FFFFFF]">
                         <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#0A0A0A]/65">
-                          <span>IQ estimate</span>
+                          <span>IQ estimate for {displayOwnerName}</span>
                           <span className="text-[#0A0A0A] font-bold">{iqMeta.label}</span>
                         </div>
                         <div className="grid grid-cols-4 gap-1" aria-hidden="true">

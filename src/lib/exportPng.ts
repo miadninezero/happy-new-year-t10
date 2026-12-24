@@ -233,7 +233,7 @@ export function exportNoteCardPng(
 
   ctx.fillStyle = '#0A0A0A';
   ctx.font = `700 14px ${FONT_STACK}`;
-  ctx.fillText('IQ ESTIMATE', iqX + 20, statsY + 32);
+  ctx.fillText(`IQ ESTIMATE FOR ${recipient.toUpperCase()}`, iqX + 20, statsY + 32);
   ctx.textAlign = 'right';
   ctx.fillText(iqMeta.label.toUpperCase(), iqX + halfW - 20, statsY + 32);
   ctx.textAlign = 'left';
@@ -368,7 +368,7 @@ export function exportBoardSummaryPng(
   ctx.fillText(`${totalSlaps} Total Slaps`, width - pad, 86);
   ctx.fillStyle = avgIq.color;
   ctx.font = `600 18px ${FONT_STACK}`;
-  ctx.fillText(`Avg IQ: ${avgIq.label}`, width - pad, 120);
+  ctx.fillText(`Avg IQ estimate for ${recipientName}: ${avgIq.label}`, width - pad, 120);
   ctx.textAlign = 'left';
 
   notes.forEach((note, idx) => {
@@ -400,7 +400,12 @@ export function exportBoardSummaryPng(
     ctx.fillStyle = accent.fg;
     ctx.font = `600 13px ${FONT_STACK}`;
     ctx.globalAlpha = 0.9;
-    ctx.fillText(`${relMeta.shortLabel}  ·  IQ: ${iqMeta.label}`, x + 14, bandY + 26, cardW - 28);
+    ctx.fillText(
+      `${relMeta.shortLabel}  ·  ${recipientName} IQ: ${iqMeta.label}`,
+      x + 14,
+      bandY + 26,
+      cardW - 28
+    );
     ctx.globalAlpha = 1;
 
     ctx.font = `700 22px ${FONT_STACK}`;

@@ -103,7 +103,7 @@ export function CelebrateSend({
             style={{ backgroundColor: accent.bg, color: accent.fg }}
           >
             <div className="text-[11px] font-semibold opacity-85 truncate">
-              {relMeta.shortLabel} · IQ: {iqMeta.label}
+              {relMeta.shortLabel} · {recipientName} IQ: {iqMeta.label}
             </div>
             <div className="text-lg font-bold tracking-tight truncate mt-0.5">
               {receipt.displayName}

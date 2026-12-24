@@ -1,0 +1,199 @@
+{
+  "entities": {
+    "Inbox": {
+      "title": "Inbox",
+      "description": "Public, non-PII configuration for a user's private sealed-note inbox link (no email, phone, or photoURL). Anyone with the link can read displayName and themeId to customize the writer screen; only the owner can update or delete it.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the inbox owner (equals document ID, immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Name shown to writers (e.g., 'What is your relationship with Miad?').",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "themeId": {
+          "type": "string",
+          "description": "Color theme the reader sets for writers opening their inbox link.",
+          "enum": ["sodium", "mint", "lavender", "butter", "sky"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the inbox was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the inbox settings were last updated."
+        }
+      },
+      "required": ["ownerUid", "displayName", "themeId", "createdAt", "updatedAt"]
+    },
+    "Capsule": {
+      "title": "Capsule",
+      "description": "Envelope metadata for a sealed New Year note (no message body or PII). Writers may send without signing in (authorUid 'guest'); only the targeted inbox owner sees incoming envelopes.",
+      "type": "object",
+      "properties": {
+        "inboxId": {
+          "type": "string",
+          "description": "Target inbox owner UID (or 'legacy' for default pre-multi-user inbox). Immutable.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of a signed-in writer, or literal 'guest' when submitted without signing in (immutable, never shown in the UI).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Writer-chosen display name, strictly 'Anonymous' when isAnonymous is true.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "isAnonymous": {
+          "type": "boolean",
+          "description": "Whether the writer chose to remain anonymous on the reader dashboard."
+        },
+        "accentColor": {
+          "type": "string",
+          "description": "Accent band color for the note card.",
+          "enum": ["pink", "green", "lavender", "blue", "coral", "mint"]
+        },
+        "avatarGrid": {
+          "type": "string",
+          "description": "10x10 pixel avatar encoded as 100 hexadecimal palette indices (0-f).",
+          "minLength": 100,
+          "maxLength": 100,
+          "pattern": "^[0-9a-f]{100}$"
+        },
+        "avatarBg": {
+          "type": "string",
+          "description": "Hex background color for the pixel avatar canvas.",
+          "enum": [
+            "#F3ACF0",
+            "#FFFFFF",
+            "#0A0A0A",
+            "#2370E8",
+            "#D873B3",
+            "#2BA676",
+            "#A98BF7",
+            "#FF5A5A",
+            "#22C98A"
+          ]
+        },
+        "charCount": {
+          "type": "integer",
+          "description": "Character length of the sealed message body (1 to 2000)."
+        },
+        "slapCount": {
+          "type": "integer",
+          "description": "Optional number of slaps chosen by the writer on the slap-o-meter (0 to 20)."
+        },
+        "slapIntensity": {
+          "type": "integer",
+          "description": "Optional aggression/hardness level chosen by the writer on the slap-o-meter (1 to 10)."
+        },
+        "iqEstimate": {
+          "type": "integer",
+          "description": "Optional 4-point IQ estimate slider (1 = Dumber, 2 = Dumb, 3 = Smart, 4 = Genius)."
+        },
+        "relationship": {
+          "type": "string",
+          "description": "Optional relationship of the writer to the capsule recipient.",
+          "enum": ["cousin", "twin", "friend", "hater", "ex", "fake_friend", "idk"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the note was sealed."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the note envelope was last updated."
+        }
+      },
+      "required": [
+        "authorUid",
+        "displayName",
+        "isAnonymous",
+        "accentColor",
+        "avatarGrid",
+        "avatarBg",
+        "charCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CapsuleSecret": {
+      "title": "CapsuleSecret",
+      "description": "The sealed message text corresponding 1:1 to a Capsule document. Readable by the writer before unlock and strictly by the target inbox owner on or after 2027-01-01T00:00:00Z.",
+      "type": "object",
+      "properties": {
+        "noteId": {
+          "type": "string",
+          "description": "ID matching the paired Capsule document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inboxId": {
+          "type": "string",
+          "description": "Target inbox owner UID matching the paired Capsule inboxId.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the writer or 'guest' (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "body": {
+          "type": "string",
+          "description": "The sealed message written for January 1, 2027.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the secret body was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the secret body was last updated."
+        }
+      },
+      "required": ["noteId", "authorUid", "body", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/inboxes/{inboxId}": {
+      "schema": { "$ref": "#/entities/Inbox" },
+      "description": "Public per-user inbox displayName and theme settings (single-doc get only, no list)."
+    },
+    "/capsules/{noteId}": {
+      "schema": { "$ref": "#/entities/Capsule" },
+      "description": "Sealed note envelope metadata visible strictly to the target inbox owner and signed-in author."
+    },
+    "/capsuleSecrets/{noteId}": {
+      "schema": { "$ref": "#/entities/CapsuleSecret" },
+      "description": "Time-locked message bodies enforced by Firestore server time (>= 2027-01-01)."
+    }
+  }
+}

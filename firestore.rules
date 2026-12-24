@@ -1,0 +1,374 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Helper Primitives ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isLegacyOwner() {
+      return isVerified() && request.auth.token.email == 'nnyad90@gmail.com';
+    }
+
+    function isUnlocked() {
+      return request.time >= timestamp.date(2027, 1, 1);
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTheme(theme) {
+      return theme is string
+        && theme in ['sodium', 'mint', 'lavender', 'butter', 'sky'];
+    }
+
+    function canCreateForAuthor(uid) {
+      return (!isSignedIn() && uid == 'guest')
+        || (isVerified() && uid == request.auth.uid && uid != 'guest');
+    }
+
+    function isInboxOwnerData(data) {
+      return (
+        'inboxId' in data
+        && data.inboxId == request.auth.uid
+      ) || (
+        isLegacyOwner()
+        && (!('inboxId' in data) || data.inboxId == 'legacy')
+      );
+    }
+
+    function isValidTargetInbox(data) {
+      return !('inboxId' in data)
+        || data.inboxId == 'legacy'
+        || exists(/databases/$(database)/documents/inboxes/$(data.inboxId));
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAccent(color) {
+      return color is string
+        && color in ['pink', 'green', 'lavender', 'blue', 'coral', 'mint'];
+    }
+
+    function isValidAvatarBg(bg) {
+      return bg is string
+        && bg in [
+          '#F3ACF0',
+          '#FFFFFF',
+          '#0A0A0A',
+          '#2370E8',
+          '#D873B3',
+          '#2BA676',
+          '#A98BF7',
+          '#FF5A5A',
+          '#22C98A'
+        ];
+    }
+
+    function isValidRelationship(rel) {
+      return rel is string
+        && rel in ['cousin', 'twin', 'friend', 'hater', 'ex', 'fake_friend', 'idk'];
+    }
+
+    function isValidInbox(data, inboxId) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'displayName',
+          'themeId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'displayName',
+          'themeId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerUid is string
+        && data.ownerUid == inboxId
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 30
+        && isValidTheme(data.themeId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCapsule(data) {
+      return data.keys().hasAll([
+          'authorUid',
+          'displayName',
+          'isAnonymous',
+          'accentColor',
+          'avatarGrid',
+          'avatarBg',
+          'charCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'inboxId',
+          'authorUid',
+          'displayName',
+          'isAnonymous',
+          'accentColor',
+          'avatarGrid',
+          'avatarBg',
+          'charCount',
+          'slapCount',
+          'slapIntensity',
+          'iqEstimate',
+          'relationship',
+          'createdAt',
+          'updatedAt'
+        ])
+        && (!('inboxId' in data) || isValidId(data.inboxId))
+        && data.authorUid is string
+        && data.authorUid.size() >= 1
+        && data.authorUid.size() <= 128
+        && data.authorUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.isAnonymous is bool
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 40
+        && (data.isAnonymous == false || data.displayName == 'Anonymous')
+        && isValidAccent(data.accentColor)
+        && data.avatarGrid is string
+        && data.avatarGrid.size() == 100
+        && data.avatarGrid.matches('^[0-9a-f]{100}$')
+        && isValidAvatarBg(data.avatarBg)
+        && data.charCount is int
+        && data.charCount >= 1
+        && data.charCount <= 2000
+        && (!('slapCount' in data) || (data.slapCount is int && data.slapCount >= 0 && data.slapCount <= 20))
+        && (!('slapIntensity' in data) || (data.slapIntensity is int && data.slapIntensity >= 1 && data.slapIntensity <= 10))
+        && (!('iqEstimate' in data) || (data.iqEstimate is int && data.iqEstimate >= 1 && data.iqEstimate <= 4))
+        && (!('relationship' in data) || isValidRelationship(data.relationship))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCapsuleSecret(data, noteId) {
+      return data.keys().hasAll([
+          'noteId',
+          'authorUid',
+          'body',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'noteId',
+          'inboxId',
+          'authorUid',
+          'body',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.noteId is string
+        && data.noteId == noteId
+        && data.noteId.size() >= 1
+        && data.noteId.size() <= 128
+        && data.noteId.matches('^[a-zA-Z0-9_\\-]+$')
+        && (!('inboxId' in data) || isValidId(data.inboxId))
+        && data.authorUid is string
+        && data.authorUid.size() >= 1
+        && data.authorUid.size() <= 128
+        && data.authorUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.body is string
+        && data.body.size() >= 1
+        && data.body.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Public Non-PII Inbox Settings (Display name + writer theme, NO email/PII) ----
+    // Single-document get is allowed so guests with ?box=<inboxId> load the reader's theme & name.
+    // list is strictly denied to prevent inbox scraping.
+    match /inboxes/{inboxId} {
+      allow get: if isValidId(inboxId);
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(inboxId)
+        && inboxId == request.auth.uid
+        && isValidInbox(incoming(), inboxId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(inboxId)
+        && isValidInbox(incoming(), inboxId)
+        && existing().ownerUid == request.auth.uid
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'themeId',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified()
+        && isValidId(inboxId)
+        && existing().ownerUid == request.auth.uid;
+    }
+
+    // ---- Sealed Note Envelopes (Metadata + Pixel Avatar, NO message text) ----
+    // Writers may submit without signing in (authorUid == 'guest').
+    // Reads are strictly restricted to the target inbox owner (or signed-in non-guest writer).
+    match /capsules/{noteId} {
+      allow get: if isSignedIn()
+        && isValidId(noteId)
+        && (
+          isInboxOwnerData(existing())
+          || (request.auth.uid != 'guest' && existing().authorUid == request.auth.uid)
+        );
+
+      allow list: if isSignedIn()
+        && (
+          resource.data.inboxId == request.auth.uid
+          || (request.auth.uid != 'guest' && resource.data.authorUid == request.auth.uid)
+          || (isLegacyOwner() && resource.data.inboxId == 'legacy')
+        );
+
+      allow create: if isValidId(noteId)
+        && isValidCapsule(incoming())
+        && canCreateForAuthor(incoming().authorUid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && !isUnlocked()
+        && isValidTargetInbox(incoming())
+        && existsAfter(/databases/$(database)/documents/capsuleSecrets/$(noteId))
+        && getAfter(/databases/$(database)/documents/capsuleSecrets/$(noteId)).data.authorUid == incoming().authorUid
+        && (
+          (!('inboxId' in incoming()) && !('inboxId' in getAfter(/databases/$(database)/documents/capsuleSecrets/$(noteId)).data))
+          || (
+            'inboxId' in incoming()
+            && 'inboxId' in getAfter(/databases/$(database)/documents/capsuleSecrets/$(noteId)).data
+            && getAfter(/databases/$(database)/documents/capsuleSecrets/$(noteId)).data.inboxId == incoming().inboxId
+          )
+        );
+
+      allow update: if isVerified()
+        && isValidId(noteId)
+        && isValidCapsule(incoming())
+        && (
+          (
+            existing().authorUid != 'guest'
+            && existing().authorUid == request.auth.uid
+            && !isUnlocked()
+            && incoming().authorUid == existing().authorUid
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'isAnonymous',
+              'accentColor',
+              'avatarGrid',
+              'avatarBg',
+              'charCount',
+              'slapCount',
+              'slapIntensity',
+              'iqEstimate',
+              'relationship',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerified()
+        && isValidId(noteId)
+        && (
+          isInboxOwnerData(existing())
+          || (request.auth.uid != 'guest' && existing().authorUid == request.auth.uid)
+        )
+        && !existsAfter(/databases/$(database)/documents/capsuleSecrets/$(noteId));
+    }
+
+    // ---- Time-Locked Message Bodies (Unreadable by inbox owner until 2027-01-01) ----
+    match /capsuleSecrets/{noteId} {
+      allow get: if isSignedIn()
+        && isValidId(noteId)
+        && (
+          (request.auth.uid != 'guest' && existing().authorUid == request.auth.uid)
+          || (isInboxOwnerData(existing()) && isUnlocked())
+        );
+
+      allow list: if isSignedIn()
+        && (
+          (request.auth.uid != 'guest' && resource.data.authorUid == request.auth.uid)
+          || (resource.data.inboxId == request.auth.uid && isUnlocked())
+          || (isLegacyOwner() && resource.data.inboxId == 'legacy' && isUnlocked())
+        );
+
+      allow create: if isValidId(noteId)
+        && isValidCapsuleSecret(incoming(), noteId)
+        && canCreateForAuthor(incoming().authorUid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && !isUnlocked()
+        && isValidTargetInbox(incoming())
+        && existsAfter(/databases/$(database)/documents/capsules/$(noteId))
+        && getAfter(/databases/$(database)/documents/capsules/$(noteId)).data.authorUid == incoming().authorUid
+        && (
+          (!('inboxId' in incoming()) && !('inboxId' in getAfter(/databases/$(database)/documents/capsules/$(noteId)).data))
+          || (
+            'inboxId' in incoming()
+            && 'inboxId' in getAfter(/databases/$(database)/documents/capsules/$(noteId)).data
+            && getAfter(/databases/$(database)/documents/capsules/$(noteId)).data.inboxId == incoming().inboxId
+          )
+        );
+
+      allow update: if isVerified()
+        && isValidId(noteId)
+        && isValidCapsuleSecret(incoming(), noteId)
+        && (
+          (
+            existing().authorUid != 'guest'
+            && existing().authorUid == request.auth.uid
+            && !isUnlocked()
+            && incoming().authorUid == existing().authorUid
+            && incoming().noteId == existing().noteId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'body',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerified()
+        && isValidId(noteId)
+        && (
+          isInboxOwnerData(existing())
+          || (request.auth.uid != 'guest' && existing().authorUid == request.auth.uid)
+        )
+        && !existsAfter(/databases/$(database)/documents/capsules/$(noteId));
+    }
+  }
+}

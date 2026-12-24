@@ -115,8 +115,8 @@ export function App() {
   const effectiveTargetInboxId =
     targetInbox?.ownerUid || myInbox?.ownerUid || LEGACY_INBOX_ID;
   const effectiveRecipientName =
-    targetInbox?.displayName ||
     readInitialForParam() ||
+    targetInbox?.displayName ||
     myInbox?.displayName ||
     DEFAULT_RECIPIENT_NAME;
 

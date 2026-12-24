@@ -120,6 +120,10 @@ export function App() {
     readInitialForParam() ||
     DEFAULT_RECIPIENT_NAME;
 
+  useEffect(() => {
+    document.title = `Write a Happy New Year note for ${effectiveRecipientName}`;
+  }, [effectiveRecipientName]);
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top Bar — 3 Zones: Wordmark | Nav Links | Reader Auth */}

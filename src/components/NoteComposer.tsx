@@ -313,25 +313,9 @@ export function NoteComposer({
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pt-10 items-start"
+            className="flex flex-col gap-6 pt-10"
           >
-            {/* Left Side: Ready-Made Pixel Avatar Picker + Collapsible Custom Maker */}
-            <div className="lg:col-span-6 lg:pr-8 lg:border-r lg:border-[#0A0A0A]">
-              <AvatarEditor
-                grid={avatarGrid}
-                bg={avatarBg}
-                onChangeGrid={setAvatarGrid}
-                onChangeBg={setAvatarBg}
-                previewName={previewName}
-                previewAccentBg={accentMeta.bg}
-                previewAccentFg={accentMeta.fg}
-                slapCount={slapCount}
-                slapIntensity={slapIntensity}
-              />
-            </div>
-
-            {/* Right Side: Relationship + IQ Scale + Slap-o-Meter + Message Composer */}
-            <div className="lg:col-span-6 flex flex-col gap-6">
+            <div className="flex flex-col gap-6">
               <div>
                 <h3 className="text-lg font-semibold tracking-tight text-[#0A0A0A]">
                   Write your message
@@ -394,35 +378,6 @@ export function NoteComposer({
                 )}
               </div>
 
-              {/* Dynamic Relationship Selector */}
-              <div className="flex flex-col gap-2.5">
-                <span className="text-sm font-semibold text-[#0A0A0A]">
-                  What is your relationship with {recipientName}?
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {RELATIONSHIP_OPTIONS.map((opt) => {
-                    const selected = relationship === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => setRelationship(opt.id)}
-                        className="px-3 py-2 border border-[#0A0A0A] text-xs font-semibold transition-colors cursor-pointer"
-                        style={{
-                          backgroundColor: selected ? opt.color : '#FFFFFF',
-                          color: '#0A0A0A',
-                          outline: selected ? '2px solid #0A0A0A' : 'none',
-                          outlineOffset: selected ? '-2px' : '0',
-                        }}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* Card Accent Band Selector */}
               <div className="flex flex-col gap-2">
                 <span className="text-sm font-semibold text-[#0A0A0A]">
@@ -446,6 +401,53 @@ export function NoteComposer({
                         }}
                       >
                         {color.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Ready-Made Pixel Avatar Picker + Collapsible Custom Maker */}
+              <div className="border-t border-[#0A0A0A]/25 pt-6">
+                <h3 className="text-sm font-semibold text-[#0A0A0A] mb-4">
+                  Choose your avatar
+                </h3>
+                <AvatarEditor
+                  grid={avatarGrid}
+                  bg={avatarBg}
+                  onChangeGrid={setAvatarGrid}
+                  onChangeBg={setAvatarBg}
+                  previewName={previewName}
+                  previewAccentBg={accentMeta.bg}
+                  previewAccentFg={accentMeta.fg}
+                  slapCount={slapCount}
+                  slapIntensity={slapIntensity}
+                />
+              </div>
+
+              {/* Dynamic Relationship Selector */}
+              <div className="flex flex-col gap-2.5">
+                <span className="text-sm font-semibold text-[#0A0A0A]">
+                  What is your relationship with {recipientName}?
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {RELATIONSHIP_OPTIONS.map((opt) => {
+                    const selected = relationship === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setRelationship(opt.id)}
+                        className="px-3 py-2 border border-[#0A0A0A] text-xs font-semibold transition-colors cursor-pointer"
+                        style={{
+                          backgroundColor: selected ? opt.color : '#FFFFFF',
+                          color: '#0A0A0A',
+                          outline: selected ? '2px solid #0A0A0A' : 'none',
+                          outlineOffset: selected ? '-2px' : '0',
+                        }}
+                      >
+                        {opt.label}
                       </button>
                     );
                   })}

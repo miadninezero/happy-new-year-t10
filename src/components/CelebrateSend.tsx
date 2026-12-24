@@ -114,7 +114,7 @@ export function CelebrateSend({
                   className="inline-block px-1.5 py-0.5 border border-[#0A0A0A] text-[#0A0A0A] font-bold text-[10px] tnum"
                   style={{ backgroundColor: slapMeta.color }}
                 >
-                  {receipt.slapCount}× slap · L{receipt.slapIntensity}
+                  For {recipientName}: {receipt.slapCount}× slap · L{receipt.slapIntensity}
                 </span>
               </div>
             )}

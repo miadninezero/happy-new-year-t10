@@ -605,7 +605,9 @@ export function Dashboard({
                 </div>
               </div>
               <div className="py-6 pl-6">
-                <div className="text-xs font-medium text-[#0A0A0A]/70">Total slaps owed</div>
+                <div className="text-xs font-medium text-[#0A0A0A]/70">
+                  Total slaps for {displayOwnerName}
+                </div>
                 <div className="text-4xl font-semibold tracking-tight mt-2 tnum">
                   {stats.totalSlaps}
                 </div>
@@ -822,7 +824,8 @@ export function Dashboard({
                                 className="inline-block px-1.5 py-0.5 border border-[#0A0A0A] text-[#0A0A0A] font-bold text-[10px] tnum"
                                 style={{ backgroundColor: slapMeta.color }}
                               >
-                                {note.slapCount}× slap · L{note.slapIntensity}
+                                For {displayOwnerName}: {note.slapCount}× slap · L
+                                {note.slapIntensity}
                               </span>
                             </div>
                           )}
@@ -963,7 +966,7 @@ export function Dashboard({
                   return (
                     <div className="border border-[#0A0A0A] bg-[#F4F4F5] p-3.5 flex flex-col gap-2">
                       <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0A0A0A]">
-                        <span>Slap-o-meter</span>
+                        <span>Slaps for {displayOwnerName}</span>
                         <span className="tnum">
                           {selectedNote.slapCount === 0
                             ? '0 slaps · Peaceful'

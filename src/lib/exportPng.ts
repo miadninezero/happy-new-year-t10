@@ -259,7 +259,7 @@ export function exportNoteCardPng(
 
   ctx.fillStyle = '#0A0A0A';
   ctx.font = `700 16px ${FONT_STACK}`;
-  ctx.fillText('SLAP-O-METER', pad + 24, slapY + 34);
+  ctx.fillText(`SLAPS FOR ${recipient.toUpperCase()}`, pad + 24, slapY + 34);
 
   const slapSummary =
     note.slapCount === 0
@@ -365,7 +365,7 @@ export function exportBoardSummaryPng(
   ctx.textAlign = 'right';
   ctx.fillStyle = '#FF5A5A';
   ctx.font = `700 30px ${FONT_STACK}`;
-  ctx.fillText(`${totalSlaps} Total Slaps`, width - pad, 86);
+  ctx.fillText(`${totalSlaps} Slaps for ${recipientName}`, width - pad, 86);
   ctx.fillStyle = avgIq.color;
   ctx.font = `600 18px ${FONT_STACK}`;
   ctx.fillText(`Avg IQ estimate for ${recipientName}: ${avgIq.label}`, width - pad, 120);
@@ -416,7 +416,7 @@ export function exportBoardSummaryPng(
     const slapLabel =
       note.slapCount === 0
         ? '0 slaps · peaceful'
-        : `${note.slapCount}× slap · ${slapMeta.label}`;
+        : `For ${recipientName}: ${note.slapCount}× slap · ${slapMeta.label}`;
     ctx.fillText(slapLabel, x + 14, bandY + 84, cardW - 28);
     ctx.globalAlpha = 1;
 

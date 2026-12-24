@@ -258,7 +258,7 @@ export function exportNoteCardPng(
   ctx.strokeRect(pad, slapY, contentWidth, slapBoxH);
 
   ctx.fillStyle = '#0A0A0A';
-  ctx.font = `700 16px ${FONT_STACK}`;
+  ctx.font = `700 14px ${FONT_STACK}`;
   ctx.fillText(`SLAPS FOR ${recipient.toUpperCase()}`, pad + 24, slapY + 34);
 
   const slapSummary =

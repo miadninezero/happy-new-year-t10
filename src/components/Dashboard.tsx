@@ -965,9 +965,9 @@ export function Dashboard({
                   const activeBars = selectedNote.slapCount === 0 ? 0 : selectedNote.slapIntensity;
                   return (
                     <div className="border border-[#0A0A0A] bg-[#F4F4F5] p-3.5 flex flex-col gap-2">
-                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0A0A0A]">
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#0A0A0A]/65">
                         <span>Slaps for {displayOwnerName}</span>
-                        <span className="tnum">
+                        <span className="text-[#0A0A0A] font-bold tnum">
                           {selectedNote.slapCount === 0
                             ? '0 slaps · Peaceful'
                             : `${selectedNote.slapCount}× · ${meta.label} (${selectedNote.slapIntensity}/10)`}

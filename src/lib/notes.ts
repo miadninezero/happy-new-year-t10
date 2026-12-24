@@ -41,7 +41,9 @@ export type RelationshipType =
   | 'hater'
   | 'ex'
   | 'fake_friend'
-  | 'idk';
+  | 'idk'
+  | 'sister'
+  | 'brother';
 
 export interface RelationshipOption {
   id: RelationshipType;
@@ -58,6 +60,8 @@ export const RELATIONSHIP_OPTIONS: readonly RelationshipOption[] = [
   { id: 'ex', label: 'Ex', shortLabel: 'Ex', color: '#FF8FC4' },
   { id: 'fake_friend', label: 'Fake friend', shortLabel: 'Fake friend', color: '#FFE17D' },
   { id: 'idk', label: 'idk (wait who are you again?)', shortLabel: 'idk?', color: '#F3ACF0' },
+  { id: 'sister', label: 'Sister', shortLabel: 'Sister', color: '#FF8FC4' },
+  { id: 'brother', label: 'Brother', shortLabel: 'Brother', color: '#7CC7FF' },
 ] as const;
 
 export const RELATIONSHIP_BY_ID: Record<RelationshipType, RelationshipOption> = {
@@ -68,6 +72,8 @@ export const RELATIONSHIP_BY_ID: Record<RelationshipType, RelationshipOption> = 
   ex: RELATIONSHIP_OPTIONS[4],
   fake_friend: RELATIONSHIP_OPTIONS[5],
   idk: RELATIONSHIP_OPTIONS[6],
+  sister: RELATIONSHIP_OPTIONS[7],
+  brother: RELATIONSHIP_OPTIONS[8],
 };
 
 export interface IqLevelMeta {

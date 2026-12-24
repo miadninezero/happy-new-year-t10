@@ -585,7 +585,9 @@ export function Dashboard({
             </div>
 
             {/* 4-column Summary Strip */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 border-b border-[#0A0A0A]">
+            <div
+              className={`grid grid-cols-2 ${isUnlocked ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} border-b border-[#0A0A0A]`}
+            >
               <div className="py-6 pr-6 border-b lg:border-b-0 border-r border-[#0A0A0A]">
                 <div className="text-xs font-medium text-[#0A0A0A]/70">Total notes</div>
                 <div className="text-4xl font-semibold tracking-tight mt-2 tnum">
@@ -604,28 +606,34 @@ export function Dashboard({
                   {stats.anonymousCount}
                 </div>
               </div>
-              <div className="py-6 pl-6">
-                <div className="text-xs font-medium text-[#0A0A0A]/70">
-                  Total slaps for {displayOwnerName}
+              {isUnlocked && (
+                <div className="py-6 pl-6">
+                  <div className="text-xs font-medium text-[#0A0A0A]/70">
+                    Total slaps for {displayOwnerName}
+                  </div>
+                  <div className="text-4xl font-semibold tracking-tight mt-2 tnum">
+                    {stats.totalSlaps}
+                  </div>
                 </div>
-                <div className="text-4xl font-semibold tracking-tight mt-2 tnum">
-                  {stats.totalSlaps}
-                </div>
-              </div>
+              )}
             </div>
 
             {/* IQ & Relationship Quick Summary Bar */}
             {stats.total > 0 && (
               <div className="py-3.5 border-b border-[#0A0A0A] flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-[#0A0A0A]">
-                <div className="flex items-center gap-2">
-                  <span className="opacity-70">Average IQ estimate for {displayOwnerName}:</span>
-                  <span
-                    className="px-2 py-0.5 border border-[#0A0A0A] tnum"
-                    style={{ backgroundColor: stats.avgIqMeta.color }}
-                  >
-                    {stats.avgIqMeta.label} ({stats.avgIqVal.toFixed(1)}/4)
-                  </span>
-                </div>
+                {isUnlocked && (
+                  <div className="flex items-center gap-2">
+                    <span className="opacity-70">
+                      Average IQ estimate for {displayOwnerName}:
+                    </span>
+                    <span
+                      className="px-2 py-0.5 border border-[#0A0A0A] tnum"
+                      style={{ backgroundColor: stats.avgIqMeta.color }}
+                    >
+                      {stats.avgIqMeta.label} ({stats.avgIqVal.toFixed(1)}/4)
+                    </span>
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center gap-2">
                   {stats.topRelationships.map(([label, count]) => (
                     <span
@@ -671,21 +679,23 @@ export function Dashboard({
                     ))}
                   </select>
 
-                  <select
-                    value={iqFilter === 'all' ? 'all' : String(iqFilter)}
-                    onChange={(e) =>
-                      setIqFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
-                    }
-                    aria-label="Filter by IQ estimate"
-                    className="h-9 px-2.5 border border-[#0A0A0A] bg-[#FFFFFF] text-xs font-semibold text-[#0A0A0A]"
-                  >
-                    <option value="all">All IQ levels</option>
-                    {IQ_LEVELS.map((lvl) => (
-                      <option key={lvl.value} value={String(lvl.value)}>
-                        IQ: {lvl.label}
-                      </option>
-                    ))}
-                  </select>
+                  {isUnlocked && (
+                    <select
+                      value={iqFilter === 'all' ? 'all' : String(iqFilter)}
+                      onChange={(e) =>
+                        setIqFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
+                      }
+                      aria-label="Filter by IQ estimate"
+                      className="h-9 px-2.5 border border-[#0A0A0A] bg-[#FFFFFF] text-xs font-semibold text-[#0A0A0A]"
+                    >
+                      <option value="all">All IQ levels</option>
+                      {IQ_LEVELS.map((lvl) => (
+                        <option key={lvl.value} value={String(lvl.value)}>
+                          IQ: {lvl.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
 
                   <select
                     value={sortBy}
@@ -695,10 +705,10 @@ export function Dashboard({
                   >
                     <option value="newest">Sort: Newest</option>
                     <option value="oldest">Sort: Oldest</option>
-                    <option value="most_slaps">Sort: Most slaps</option>
-                    <option value="highest_impact">Sort: Highest impact</option>
-                    <option value="highest_iq">Sort: Highest IQ</option>
-                    <option value="lowest_iq">Sort: Lowest IQ</option>
+                    {isUnlocked && <option value="most_slaps">Sort: Most slaps</option>}
+                    {isUnlocked && <option value="highest_impact">Sort: Highest impact</option>}
+                    {isUnlocked && <option value="highest_iq">Sort: Highest IQ</option>}
+                    {isUnlocked && <option value="lowest_iq">Sort: Lowest IQ</option>}
                   </select>
                 </div>
 
@@ -808,17 +818,19 @@ export function Dashboard({
                             <span className="opacity-85 truncate">
                               {relMeta.shortLabel}
                             </span>
-                            <span
-                              className="px-1.5 py-0.5 border border-[#0A0A0A] text-[#0A0A0A] font-bold text-[10px]"
-                              style={{ backgroundColor: iqMeta.color }}
-                            >
-                              {displayOwnerName} IQ: {iqMeta.label}
-                            </span>
+                            {isUnlocked && (
+                              <span
+                                className="px-1.5 py-0.5 border border-[#0A0A0A] text-[#0A0A0A] font-bold text-[10px]"
+                                style={{ backgroundColor: iqMeta.color }}
+                              >
+                                {displayOwnerName} IQ: {iqMeta.label}
+                              </span>
+                            )}
                           </div>
                           <div className="text-xl font-semibold tracking-tight leading-tight mt-1.5 truncate">
                             {note.displayName}
                           </div>
-                          {note.slapCount > 0 && (
+                          {isUnlocked && note.slapCount > 0 && (
                             <div className="mt-1.5">
                               <span
                                 className="inline-block px-1.5 py-0.5 border border-[#0A0A0A] text-[#0A0A0A] font-bold text-[10px] tnum"
@@ -915,8 +927,8 @@ export function Dashboard({
               </div>
 
               <div className="flex flex-col gap-4">
-                {/* Relationship + IQ Scale readout */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Relationship + unlocked IQ readout */}
+                <div className={`grid grid-cols-1 ${isUnlocked ? 'sm:grid-cols-2' : ''} gap-3`}>
                   {(() => {
                     const relMeta = RELATIONSHIP_BY_ID[selectedNote.relationship];
                     return (
@@ -934,7 +946,7 @@ export function Dashboard({
                     );
                   })()}
 
-                  {(() => {
+                  {isUnlocked && (() => {
                     const iqMeta = getIqMeta(selectedNote.iqEstimate);
                     return (
                       <div className="border border-[#0A0A0A] p-3 flex flex-col gap-2 bg-[#FFFFFF]">
@@ -960,7 +972,7 @@ export function Dashboard({
                 </div>
 
                 {/* Slap-o-meter readout */}
-                {(() => {
+                {isUnlocked && (() => {
                   const meta = getSlapIntensityMeta(selectedNote.slapIntensity);
                   const activeBars = selectedNote.slapCount === 0 ? 0 : selectedNote.slapIntensity;
                   return (
@@ -995,9 +1007,9 @@ export function Dashboard({
                       <span>Sealed until 01 January 2027</span>
                     </div>
                     <p className="text-sm opacity-85 leading-relaxed">
-                      You can see {selectedNote.displayName}’s custom pixel avatar, relationship,
-                      IQ estimate, and slap score right now, but the message itself stays locked
-                      until 2027-01-01 00:00 UTC.
+                      You can see {selectedNote.displayName}’s avatar and relationship now. The IQ
+                      and slap estimates, along with the message, stay hidden until the countdown
+                      ends.
                     </p>
                   </div>
                 ) : loadingBody ? (

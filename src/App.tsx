@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth, isDateUnlocked, logOut, signInWithGoogle } from './lib/firebase';
-import { getPublicInbox, isValidInboxId, LEGACY_INBOX_ID, type InboxConfig } from './lib/inboxes';
+import { isValidInboxId, LEGACY_INBOX_ID, subscribePublicInbox, type InboxConfig } from './lib/inboxes';
 import { DEFAULT_RECIPIENT_NAME, sanitizeRecipientName, type CapsuleNote } from './lib/notes';
 import { DEFAULT_THEME_ID, type ThemeId } from './lib/themes';
 import { CountdownBand } from './components/CountdownBand';
@@ -58,17 +58,14 @@ export function App() {
   useEffect(() => {
     if (!urlBoxId) return;
     let cancelled = false;
-    getPublicInbox(urlBoxId)
-      .then((inbox) => {
-        if (cancelled || !inbox) return;
-        setTargetInbox(inbox);
-        setThemeId(inbox.themeId);
-      })
-      .catch(() => {
-        // Ignore invalid/missing box links cleanly
-      });
+    const unsubscribe = subscribePublicInbox(urlBoxId, (inbox) => {
+      if (cancelled) return;
+      setTargetInbox(inbox);
+      if (inbox) setThemeId(inbox.themeId);
+    });
     return () => {
       cancelled = true;
+      unsubscribe();
     };
   }, [urlBoxId]);
 
@@ -115,8 +112,8 @@ export function App() {
   const effectiveTargetInboxId =
     targetInbox?.ownerUid || myInbox?.ownerUid || LEGACY_INBOX_ID;
   const effectiveRecipientName =
-    readInitialForParam() ||
     targetInbox?.displayName ||
+    readInitialForParam() ||
     myInbox?.displayName ||
     DEFAULT_RECIPIENT_NAME;
 

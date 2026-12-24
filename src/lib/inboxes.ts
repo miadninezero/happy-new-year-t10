@@ -1,6 +1,7 @@
 import {
   doc,
   getDoc,
+  onSnapshot,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -40,6 +41,33 @@ export async function getPublicInbox(inboxId: string): Promise<InboxConfig | nul
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, path);
   }
+}
+
+export function subscribePublicInbox(
+  inboxId: string,
+  onInbox: (inbox: InboxConfig | null) => void
+): () => void {
+  if (!isValidInboxId(inboxId) || inboxId === LEGACY_INBOX_ID) {
+    onInbox(null);
+    return () => undefined;
+  }
+
+  return onSnapshot(
+    doc(db, INBOXES_COLLECTION, inboxId),
+    (snap) => {
+      if (!snap.exists()) {
+        onInbox(null);
+        return;
+      }
+      const data = snap.data() as Record<string, unknown>;
+      onInbox({
+        ownerUid: String(data.ownerUid ?? inboxId),
+        displayName: sanitizeRecipientName(String(data.displayName ?? DEFAULT_RECIPIENT_NAME)),
+        themeId: sanitizeThemeId(data.themeId),
+      });
+    },
+    () => onInbox(null)
+  );
 }
 
 export async function ensureMyInbox(

@@ -87,7 +87,7 @@ service cloud.firestore {
 
     function isValidRelationship(rel) {
       return rel is string
-        && rel in ['cousin', 'twin', 'friend', 'hater', 'ex', 'fake_friend', 'idk'];
+        && rel in ['cousin', 'twin', 'friend', 'hater', 'ex', 'fake_friend', 'idk', 'sister', 'brother'];
     }
 
     function isValidInbox(data, inboxId) {

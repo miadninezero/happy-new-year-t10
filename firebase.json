@@ -1,0 +1,8 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-finalhappynewyea-1ce32f76-e16c-4945-92a2-9278f946a417",
+      "rules": "firestore.rules"
+    }
+  ]
+}

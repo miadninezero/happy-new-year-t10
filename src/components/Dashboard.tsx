@@ -3,7 +3,12 @@ import { type User } from 'firebase/auth';
 import { Check, Copy, Download, Link2, Lock, LockOpen, Palette, Pencil, Search, Trash2, X } from 'lucide-react';
 import { isOwnerUser } from '../lib/firebase';
 import { ACCENT_BY_ID } from '../lib/pixelAvatar';
-import { exportBoardSummaryPng, exportNoteCardPng } from '../lib/exportPng';
+import {
+  exportBoardSummaryPng,
+  exportNoteCardPng,
+  STORY_STYLES,
+  type StoryStyle,
+} from '../lib/exportPng';
 import {
   ensureMyInbox,
   getPublicInbox,
@@ -90,6 +95,9 @@ export function Dashboard({
   const [revealedBody, setRevealedBody] = useState<string | null>(null);
   const [loadingBody, setLoadingBody] = useState<boolean>(false);
   const [bodyError, setBodyError] = useState<string | null>(null);
+  const [exportStyle, setExportStyle] = useState<StoryStyle>('pink');
+  const [exporting, setExporting] = useState<boolean>(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<boolean>(false);
   const [busyEditId, setBusyEditId] = useState<string | null>(null);
@@ -315,6 +323,7 @@ export function Dashboard({
     setSelectedNote(note);
     setRevealedBody(null);
     setBodyError(null);
+    setExportError(null);
     setConfirmDeleteId(null);
 
     if (!canReadSecret(note)) {
@@ -334,6 +343,26 @@ export function Dashboard({
       );
     } finally {
       setLoadingBody(false);
+    }
+  };
+
+  const handleExportPng = async (note: CapsuleNote) => {
+    if (exporting) return;
+    setExporting(true);
+    setExportError(null);
+    try {
+      await exportNoteCardPng(note, {
+        isUnlocked,
+        body: revealedBody,
+        recipientName: displayOwnerName,
+        style: exportStyle,
+      });
+    } catch (err) {
+      setExportError(
+        err instanceof Error ? err.message : 'Could not export the image. Please try again.'
+      );
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -1077,21 +1106,46 @@ export function Dashboard({
 
                 {/* Actions */}
                 <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <div
+                    role="group"
+                    aria-label="Export image style"
+                    className="flex items-center gap-1.5"
+                  >
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0A0A0A]/70">
+                      Style
+                    </span>
+                    {STORY_STYLES.map((item) => {
+                      const selected = exportStyle === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-pressed={selected}
+                          disabled={exporting}
+                          onClick={() => setExportStyle(item.id)}
+                          className={`h-8 cursor-pointer border border-[#0A0A0A] px-2.5 text-xs font-bold disabled:opacity-50 ${
+                            selected
+                              ? 'bg-[#0A0A0A] text-[var(--sodium)]'
+                              : 'bg-[#FFFFFF] text-[#0A0A0A]'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                   <button
                     type="button"
-                    disabled={loadingBody}
-                    onClick={() =>
-                      exportNoteCardPng(selectedNote, {
-                        isUnlocked,
-                        body: revealedBody,
-                        recipientName: displayOwnerName,
-                      })
-                    }
+                    disabled={loadingBody || exporting}
+                    onClick={() => void handleExportPng(selectedNote)}
                     className="btn-primary btn-sm"
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Export PNG</span>
+                    <span>{exporting ? 'Exporting...' : 'Export PNG'}</span>
                   </button>
+                  {exportError && (
+                    <p className="w-full text-xs font-medium text-[#FF5A5A]">{exportError}</p>
+                  )}
 
                   {!isUnlocked && selectedNote.authorUid === uid && selectedNote.authorUid !== 'guest' && (
                     <button

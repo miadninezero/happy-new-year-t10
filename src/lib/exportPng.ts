@@ -8,7 +8,6 @@ import {
 import {
   getIqMeta,
   getSlapIntensityMeta,
-  IQ_LEVELS,
   RELATIONSHIP_BY_ID,
   type CapsuleNote,
 } from './notes';
@@ -40,7 +39,6 @@ const REGION_BOTTOM = CARD_Y + CARD_H - FOOTER_H - 26;
 const REGION_H = REGION_BOTTOM - REGION_TOP;
 const INNER_X = CARD_X + PAD;
 const INNER_W = CARD_W - PAD * 2;
-const GAP = 22;
 const MIN_MESSAGE_BOX_H = 280;
 const BODY_SIZES = [56, 52, 48, 44, 40, 36, 33, 30, 27, 25, 23, 22] as const;
 
@@ -270,148 +268,6 @@ function drawBackground(ctx: CanvasRenderingContext2D, theme: StoryTheme): void 
   });
 }
 
-/* --------------------------- verdict block --------------------------- */
-
-const VERDICT_LABEL_H = 46;
-const VERDICT_ROW_H = 116;
-const VERDICT_GAP = 14;
-const VERDICT_H = VERDICT_LABEL_H + VERDICT_ROW_H + VERDICT_GAP + VERDICT_ROW_H;
-const VERDICT_PAD = 20;
-
-function drawVerdict(
-  ctx: CanvasRenderingContext2D,
-  note: CapsuleNote,
-  isUnlocked: boolean,
-  recipient: string,
-  x: number,
-  top: number,
-  accentBg: string,
-  accentFg: string,
-  theme: StoryTheme
-): void {
-  const name = recipient.toUpperCase();
-  let y = top;
-
-  // Label chip
-  ctx.font = `700 22px ${FONT_STACK}`;
-  const label = 'THE VERDICT';
-  const labelW = ctx.measureText(label).width + 34;
-  ctx.fillStyle = accentBg;
-  ctx.fillRect(x, y, labelW, 40);
-  ctx.strokeStyle = theme.ink;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(x, y, labelW, 40);
-  ctx.fillStyle = accentFg;
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillText(label, x + 17, y + 28);
-  y += VERDICT_LABEL_H;
-
-  const halfW = (INNER_W - VERDICT_GAP) / 2;
-  const textW = halfW - VERDICT_PAD * 2;
-
-  /* --- Relationship card (left) --- */
-  ctx.fillStyle = theme.answerBg;
-  ctx.fillRect(x, y, halfW, VERDICT_ROW_H);
-  ctx.strokeStyle = theme.ink;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(x, y, halfW, VERDICT_ROW_H);
-
-  ctx.fillStyle = theme.soft;
-  ctx.font = `600 20px ${FONT_STACK}`;
-  ctx.fillText(`RELATIONSHIP TO ${name}`, x + VERDICT_PAD, y + 34, textW);
-
-  const relMeta = RELATIONSHIP_BY_ID[note.relationship];
-  const relText = relMeta.label;
-  ctx.font = `700 30px ${FONT_STACK}`;
-  const relSize = fitFontSize(ctx, relText, textW - 28, 30, 15, 700);
-  ctx.font = `700 ${relSize}px ${FONT_STACK}`;
-  const chipW = Math.min(textW, Math.ceil(ctx.measureText(relText).width) + 28);
-  const chipH = 46;
-  const chipY = y + 50;
-  ctx.fillStyle = relMeta.color;
-  ctx.fillRect(x + VERDICT_PAD, chipY, chipW, chipH);
-  ctx.strokeStyle = theme.ink;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(x + VERDICT_PAD, chipY, chipW, chipH);
-  ctx.fillStyle = INK;
-  ctx.fillText(relText, x + VERDICT_PAD + 14, chipY + chipH / 2 + relSize * 0.35, chipW - 28);
-
-  /* --- IQ card (right) --- */
-  const iqX = x + halfW + VERDICT_GAP;
-  ctx.fillStyle = theme.answerBg;
-  ctx.fillRect(iqX, y, halfW, VERDICT_ROW_H);
-  ctx.strokeStyle = theme.ink;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(iqX, y, halfW, VERDICT_ROW_H);
-
-  ctx.fillStyle = theme.soft;
-  ctx.font = `600 20px ${FONT_STACK}`;
-  ctx.fillText(`IQ FOR ${name}`, iqX + VERDICT_PAD, y + 34, textW);
-
-  const iqMeta = getIqMeta(note.iqEstimate);
-  if (isUnlocked) {
-    ctx.fillStyle = theme.ink;
-    ctx.font = `700 24px ${FONT_STACK}`;
-    ctx.textAlign = 'right';
-    ctx.fillText(iqMeta.label.toUpperCase(), iqX + halfW - VERDICT_PAD, y + 34, textW);
-    ctx.textAlign = 'left';
-  }
-
-  const iqGap = 8;
-  const iqBarW = (textW - iqGap * 3) / 4;
-  const iqBarY = y + 62;
-  const iqBarH = 24;
-  IQ_LEVELS.forEach((lvl, idx) => {
-    const bx = iqX + VERDICT_PAD + idx * (iqBarW + iqGap);
-    ctx.fillStyle = isUnlocked && lvl.value <= note.iqEstimate ? iqMeta.color : '#FFFFFF';
-    ctx.fillRect(bx, iqBarY, iqBarW, iqBarH);
-    ctx.strokeStyle = theme.ink;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(bx, iqBarY, iqBarW, iqBarH);
-  });
-
-  /* --- Slap-o-meter card (full width) --- */
-  const slapY = y + VERDICT_ROW_H + VERDICT_GAP;
-  ctx.fillStyle = theme.answerBg;
-  ctx.fillRect(x, slapY, INNER_W, VERDICT_ROW_H);
-  ctx.strokeStyle = theme.ink;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(x, slapY, INNER_W, VERDICT_ROW_H);
-
-  ctx.fillStyle = theme.soft;
-  ctx.font = `600 20px ${FONT_STACK}`;
-  ctx.fillText(`SLAPS FOR ${name}`, x + VERDICT_PAD, slapY + 34);
-
-  if (isUnlocked) {
-    const slapMeta = getSlapIntensityMeta(note.slapIntensity);
-    const slapSummary =
-      note.slapCount === 0
-        ? '0 slaps · Peaceful'
-        : `${note.slapCount}× · ${slapMeta.label} (${note.slapIntensity}/10)`;
-    ctx.fillStyle = theme.ink;
-    ctx.font = `700 24px ${FONT_STACK}`;
-    ctx.textAlign = 'right';
-    ctx.fillText(slapSummary, x + INNER_W - VERDICT_PAD, slapY + 34, INNER_W - VERDICT_PAD * 2 - 220);
-    ctx.textAlign = 'left';
-  }
-
-  const slapGap = 6;
-  const fullW = INNER_W - VERDICT_PAD * 2;
-  const slapBarW = (fullW - slapGap * 9) / 10;
-  const slapBarY = slapY + 62;
-  const slapBarH = 24;
-  const activeBars = note.slapCount === 0 ? 0 : note.slapIntensity;
-  const slapColor = getSlapIntensityMeta(note.slapIntensity).color;
-  for (let i = 0; i < 10; i++) {
-    const bx = x + VERDICT_PAD + i * (slapBarW + slapGap);
-    ctx.fillStyle = isUnlocked && i < activeBars ? slapColor : '#FFFFFF';
-    ctx.fillRect(bx, slapBarY, slapBarW, slapBarH);
-    ctx.strokeStyle = theme.ink;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(bx, slapBarY, slapBarW, slapBarH);
-  }
-}
-
 /* ----------------------------- message box ---------------------------- */
 
 function drawMessage(
@@ -560,8 +416,8 @@ export function renderNoteStoryCanvas(options: NoteStoryOptions): HTMLCanvasElem
   ctx.lineTo(INNER_X + INNER_W, DIVIDER_Y);
   ctx.stroke();
 
-  // Verdict block sits at the bottom of the region; the message box takes the rest.
-  const messageH = Math.max(MIN_MESSAGE_BOX_H, REGION_H - VERDICT_H - GAP);
+  // The message box owns the whole region between the header and the footer.
+  const messageH = Math.max(MIN_MESSAGE_BOX_H, REGION_H);
 
   // Message box
   ctx.fillStyle = theme.shade;
@@ -579,18 +435,6 @@ export function renderNoteStoryCanvas(options: NoteStoryOptions): HTMLCanvasElem
   ctx.strokeRect(INNER_X + 24, REGION_TOP - 9, 84, 18);
 
   drawMessage(ctx, body, REGION_TOP, messageH, unlocked ? theme.ink : SODIUM, theme);
-
-  drawVerdict(
-    ctx,
-    note,
-    options.isUnlocked,
-    recipient,
-    INNER_X,
-    REGION_TOP + messageH + GAP,
-    accent.bg,
-    accent.fg,
-    theme
-  );
 
   // Footer strip
   const footerY = CARD_Y + CARD_H - FOOTER_H;

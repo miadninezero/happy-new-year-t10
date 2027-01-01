@@ -8,6 +8,7 @@ import {
 import {
   getIqMeta,
   getSlapIntensityMeta,
+  IQ_LEVELS,
   RELATIONSHIP_BY_ID,
   type CapsuleNote,
 } from './notes';
@@ -39,6 +40,7 @@ const REGION_BOTTOM = CARD_Y + CARD_H - FOOTER_H - 26;
 const REGION_H = REGION_BOTTOM - REGION_TOP;
 const INNER_X = CARD_X + PAD;
 const INNER_W = CARD_W - PAD * 2;
+const GAP = 22;
 const MIN_MESSAGE_BOX_H = 280;
 const BODY_SIZES = [56, 52, 48, 44, 40, 36, 33, 30, 27, 25, 23, 22] as const;
 
@@ -268,6 +270,110 @@ function drawBackground(ctx: CanvasRenderingContext2D, theme: StoryTheme): void 
   });
 }
 
+/* ------------------------- iq + slap meters -------------------------- */
+
+const METER_CHIP_H = 40;
+const METER_CHIP_GAP = 10;
+const METER_BOX_H = 92;
+const METER_H = METER_CHIP_H + METER_CHIP_GAP + METER_BOX_H;
+const METER_PAD = 18;
+
+function drawMeters(
+  ctx: CanvasRenderingContext2D,
+  note: CapsuleNote,
+  isUnlocked: boolean,
+  recipient: string,
+  x: number,
+  top: number,
+  accentBg: string,
+  accentFg: string,
+  theme: StoryTheme
+): void {
+  const name = recipient.toUpperCase();
+  let y = top;
+
+  // Label chip in the same style as Secret Knock's answers chip.
+  ctx.font = `700 22px ${FONT_STACK}`;
+  const label = 'THE VERDICT';
+  const labelW = ctx.measureText(label).width + 34;
+  ctx.fillStyle = accentBg;
+  ctx.fillRect(x, y, labelW, METER_CHIP_H);
+  ctx.strokeStyle = theme.ink;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(x, y, labelW, METER_CHIP_H);
+  ctx.fillStyle = accentFg;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(label, x + 17, y + 28);
+  y += METER_CHIP_H + METER_CHIP_GAP;
+
+  const boxW = (INNER_W - GAP) / 2;
+  const boxInnerW = boxW - METER_PAD * 2;
+  const barH = 26;
+  const barY = y + 46;
+
+  /* --- IQ box --- */
+  ctx.fillStyle = theme.answerBg;
+  ctx.fillRect(x, y, boxW, METER_BOX_H);
+  ctx.strokeStyle = theme.ink;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(x, y, boxW, METER_BOX_H);
+  ctx.fillStyle = theme.soft;
+  ctx.font = `600 19px ${FONT_STACK}`;
+  ctx.fillText(`IQ FOR ${name}`, x + METER_PAD, y + 30, boxInnerW);
+
+  const iqMeta = getIqMeta(note.iqEstimate);
+  if (isUnlocked) {
+    ctx.fillStyle = theme.ink;
+    ctx.font = `700 21px ${FONT_STACK}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(iqMeta.label.toUpperCase(), x + boxW - METER_PAD, y + 30);
+    ctx.textAlign = 'left';
+  }
+
+  const iqGap = 8;
+  const iqBarW = (boxInnerW - iqGap * 3) / 4;
+  IQ_LEVELS.forEach((lvl, idx) => {
+    const bx = x + METER_PAD + idx * (iqBarW + iqGap);
+    ctx.fillStyle = isUnlocked && lvl.value <= note.iqEstimate ? iqMeta.color : '#FFFFFF';
+    ctx.fillRect(bx, barY, iqBarW, barH);
+    ctx.strokeStyle = theme.ink;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, barY, iqBarW, barH);
+  });
+
+  /* --- Slap-o-meter box --- */
+  const sx = x + boxW + GAP;
+  ctx.fillStyle = theme.answerBg;
+  ctx.fillRect(sx, y, boxW, METER_BOX_H);
+  ctx.strokeStyle = theme.ink;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(sx, y, boxW, METER_BOX_H);
+  ctx.fillStyle = theme.soft;
+  ctx.font = `600 19px ${FONT_STACK}`;
+  ctx.fillText(`SLAPS FOR ${name}`, sx + METER_PAD, y + 30, boxInnerW);
+
+  const slapMeta = getSlapIntensityMeta(note.slapIntensity);
+  if (isUnlocked) {
+    ctx.fillStyle = theme.ink;
+    ctx.font = `700 21px ${FONT_STACK}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(`${note.slapCount}× ${slapMeta.label}`, sx + boxW - METER_PAD, y + 30, boxInnerW - 130);
+    ctx.textAlign = 'left';
+  }
+
+  const slapGap = 6;
+  const slapBarW = (boxInnerW - slapGap * 9) / 10;
+  const activeBars = note.slapCount === 0 ? 0 : note.slapIntensity;
+  for (let i = 0; i < 10; i++) {
+    const bx = sx + METER_PAD + i * (slapBarW + slapGap);
+    ctx.fillStyle = isUnlocked && i < activeBars ? slapMeta.color : '#FFFFFF';
+    ctx.fillRect(bx, barY, slapBarW, barH);
+    ctx.strokeStyle = theme.ink;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, barY, slapBarW, barH);
+  }
+}
+
 /* ----------------------------- message box ---------------------------- */
 
 function drawMessage(
@@ -416,8 +522,8 @@ export function renderNoteStoryCanvas(options: NoteStoryOptions): HTMLCanvasElem
   ctx.lineTo(INNER_X + INNER_W, DIVIDER_Y);
   ctx.stroke();
 
-  // The message box owns the whole region between the header and the footer.
-  const messageH = Math.max(MIN_MESSAGE_BOX_H, REGION_H);
+  // The message box takes the region above the IQ / slap meters.
+  const messageH = Math.max(MIN_MESSAGE_BOX_H, REGION_H - METER_H - GAP);
 
   // Message box
   ctx.fillStyle = theme.shade;
@@ -435,6 +541,18 @@ export function renderNoteStoryCanvas(options: NoteStoryOptions): HTMLCanvasElem
   ctx.strokeRect(INNER_X + 24, REGION_TOP - 9, 84, 18);
 
   drawMessage(ctx, body, REGION_TOP, messageH, unlocked ? theme.ink : SODIUM, theme);
+
+  drawMeters(
+    ctx,
+    note,
+    options.isUnlocked,
+    recipient,
+    INNER_X,
+    REGION_TOP + messageH + GAP,
+    accent.bg,
+    accent.fg,
+    theme
+  );
 
   // Footer strip
   const footerY = CARD_Y + CARD_H - FOOTER_H;
